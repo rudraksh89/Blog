@@ -1,5 +1,6 @@
 const { Schema, model } = require('mongoose');
 const { createHmac, randomBytes } = require('node:crypto');
+const { createToken } = require('../service/auth');
 
 const userSchema = new Schema({
   fullName: {
@@ -20,7 +21,7 @@ const userSchema = new Schema({
   },
   profileImageURL: {
     type: String,
-    default: "/public/images.png",
+    default: "/public/images.jpg",
   },
   role: {
     type: String,
@@ -60,7 +61,8 @@ userSchema.static("matchPassword",async function(email,password){
     .update(password)
     .digest("hex");
     if(hashedPass !== userProvidePass) throw new Error("Password incorrect");
-    return {...user,password:undefined,salt:undefined};
+    const token = createToken(user);
+    return token;
 })
 
 const User = model('user', userSchema);
